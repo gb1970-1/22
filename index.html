@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c10" />
+  <title>Aura Check</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:rgba(255,255,255,.06);
+      --panel2:rgba(255,255,255,.08);
+      --stroke:rgba(255,255,255,.12);
+      --text:#f4f6ff;
+      --muted:rgba(244,246,255,.72);
+      --muted2:rgba(244,246,255,.50);
+      --blue:#3b82f6;
+      --pink:#ec4899;
+      --green:#22c55e;
+      --gold:#fbbf24;
+      --shadow: 0 18px 48px rgba(0,0,0,.55);
+      --r: 22px;
+      --safeTop: env(safe-area-inset-top);
+      --safeBottom: env(safe-area-inset-bottom);
+      --tap: transparent;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(900px 600px at 20% 15%, rgba(59,130,246,.20), transparent 60%),
+                  radial-gradient(900px 600px at 80% 25%, rgba(236,72,153,.18), transparent 60%),
+                  radial-gradient(1100px 700px at 50% 95%, rgba(34,197,94,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      -webkit-font-smoothing: antialiased;
+      overflow-x:hidden;
+      -webkit-tap-highlight-color: var(--tap);
+      user-select:none;
+    }
+    /* subtle animated grain */
+    body:before{
+      content:"";
+      position:fixed; inset:-35%;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      pointer-events:none;
+      opacity:.30;
+      transform: rotate(6deg);
+      animation: grain 6s steps(10) infinite;
+    }
+    @keyframes grain{
+      0%{transform:translate(0,0) rotate(6deg)}
+      20%{transform:translate(-3%,2%) rotate(6deg)}
+      40%{transform:translate(2%,-4%) rotate(6deg)}
+      60%{transform:translate(-2%,-2%) rotate(6deg)}
+      80%{transform:translate(4%,1%) rotate(6deg)}
+      100%{transform:translate(0,0) rotate(6deg)}
+    }
+    .wrap{
+      min-height:100%;
+      display:flex;
+      justify-content:center;
+      padding: calc(14px + var(--safeTop)) 14px calc(18px + var(--safeBottom));
+    }
+    .app{
+      width:min(560px, 100%);
+    }
+    .top{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; margin-bottom:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      padding:12px 14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+      user-select:none;
+    }
+    .orb{
+      width:12px; height:12px; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.35) 18%, rgba(255,255,255,0) 60%),
+                  linear-gradient(135deg, var(--blue), var(--pink));
+      box-shadow: 0 0 0 6px rgba(59,130,246,.12);
+    }
+    .brand b{letter-spacing:.4px}
+    .chips{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .chip{
+      font-size:12px; color:var(--muted);
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.14);
+      backdrop-filter: blur(10px);
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .chip strong{color:var(--text)}
+    .card{
+      background: rgba(18,19,28,.78);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+    }
+    .head{
+      padding:18px 18px 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), transparent);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .h1{
+      margin:0;
+      font-size:34px;
+      line-height:1.02;
+      letter-spacing:-.3px;
+    }
+    .sub{
+      margin:10px 0 0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.45;
+    }
+    .body{padding:16px 18px 18px}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .btn{
+      appearance:none; border:none; cursor:pointer;
+      border-radius:16px; padding:14px 14px;
+      font-weight:900;
+      color:var(--text);
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 14px 30px rgba(0,0,0,.35);
+      transition: transform .12s ease, filter .12s ease, background .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .btn:active{transform: translateY(1px) scale(.99)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(59,130,246,.95), rgba(236,72,153,.90));
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .btn.good{
+      background: linear-gradient(135deg, rgba(34,197,94,.95), rgba(99,255,185,.85));
+      color:#06120a;
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .btn.ghost{
+      background: transparent;
+      border:1px dashed rgba(255,255,255,.16);
+      box-shadow:none;
+      color:var(--muted);
+    }
+    .btn.small{padding:11px 12px; border-radius:14px; font-weight:800}
+    .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+    .hint{
+      margin-top:12px;
+      color:var(--muted2);
+      font-size:12px;
+      line-height:1.45;
+    }
+    .divider{height:1px; background:rgba(255,255,255,.10); margin:14px 0}
+    .footer{
+      padding:14px 18px;
+      border-top:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color:var(--muted2);
+      font-size:12px;
+      line-height:1.45;
+    }
+    .footer b{color:var(--text)}
+    .row{
+      display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .input{
+      flex:1; min-width:240px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      color:var(--text);
+      outline:none;
+      user-select:text;
+    }
+
+    /* Vibe list */
+    .vibes{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:8px;
+    }
+    .vibe{
+      text-align:left;
+      padding:14px 14px;
+      border-radius:18px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .vibe:active{transform: translateY(1px)}
+    .vibe .t{font-weight:1000; letter-spacing:.1px; font-size:16px}
+    .vibe .m{margin-top:4px; font-size:12px; color:var(--muted)}
+    .vibe.sel{
+      background: linear-gradient(135deg, rgba(59,130,246,.18), rgba(236,72,153,.14));
+      border-color: rgba(255,255,255,.22);
+      box-shadow: 0 16px 34px rgba(0,0,0,.35);
+    }
+    .vibe.sel:after{
+      content:"✓";
+      position:absolute; top:10px; right:10px;
+      width:26px; height:26px;
+      border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.22);
+      font-weight:1000;
+    }
+
+    .pillBig{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border-radius:18px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      margin-top:12px;
+    }
+    .pillBig .left{display:flex; flex-direction:column; gap:4px}
+    .pillBig .left .k{font-size:12px; color:var(--muted)}
+    .pillBig .left .v{font-size:20px; font-weight:1000}
+    .badgeGold{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      background: rgba(251,191,36,.12);
+      border:1px solid rgba(251,191,36,.22);
+      color: rgba(255,255,255,.95);
+      font-weight:900;
+    }
+
+    /* Hold-to-reveal */
+    .holdWrap{
+      margin-top:14px;
+      display:grid;
+      gap:10px;
+    }
+    .holdBtn{
+      width:100%;
+      padding:18px 16px;
+      border-radius:18px;
+      font-size:18px;
+      background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.14);
+      position:relative;
+      overflow:hidden;
+    }
+    .ring{
+      position:absolute; inset:0;
+      pointer-events:none;
+    }
+    .ring svg{width:100%; height:100%}
+    .toast{
+      position:fixed; left:50%; bottom:18px;
+      transform:translateX(-50%);
+      background: rgba(20,20,28,.86);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      padding:10px 12px;
+      border-radius: 999px;
+      color: var(--text);
+      font-size:13px;
+      opacity:0; pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index:50;
+      backdrop-filter: blur(10px);
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(-2px)}
+    .mini{
+      font-size:12px; color:var(--muted);
+    }
+
+    /* Share card canvas */
+    canvas{
+      width:100%;
+      height:auto;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      background: #0b0c10;
+      margin-top:12px;
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none; align-items:flex-end; justify-content:center;
+      padding: 16px;
+      z-index:60;
+    }
+    .modal{
+      width:min(560px, 100%);
+      border-radius: 24px;
+      background: rgba(18,19,28,.92);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+      transform: translateY(8px);
+    }
+    .modal .mhead{
+      padding:16px 18px 10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .modal .mhead b{font-size:14px}
+    .modal .mbody{padding:14px 18px 18px; color:var(--muted); font-size:13px; line-height:1.55}
+    .xbtn{
+      border:none; cursor:pointer;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text);
+      border-radius: 12px;
+      padding:10px 12px;
+      font-weight:900;
+    }
+
+    @media (max-width:420px){
+      .h1{font-size:30px}
+      .grid2{grid-template-columns:1fr}
+    }
+
+    /* GOLD THEME when streak>=5 */
+    body.gold{
+      background: radial-gradient(900px 600px at 20% 15%, rgba(251,191,36,.22), transparent 60%),
+                  radial-gradient(900px 600px at 80% 25%, rgba(236,72,153,.14), transparent 60%),
+                  radial-gradient(1100px 700px at 50% 95%, rgba(34,197,94,.12), transparent 60%),
+                  var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="app">
+
+      <div class="top">
+        <div class="brand"><span class="orb"></span> <b id="brandName">AURA CHECK</b> <span class="mini">✨</span></div>
+        <div class="chips">
+          <div class="chip">Streak: <strong id="streak">0</strong> 🔥</div>
+          <div class="chip">13+ ✅</div>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <section class="card" id="screenHome">
+        <div class="head">
+          <h1 class="h1">Aura Check ✨</h1>
+          <p class="sub">1 Tap → <b>Share</b> → Freunde wählen <b>3 Vibes</b> → du hältst <b>Reveal</b> → Screenshot. (Kein Server. Alles lokal.)</p>
+        </div>
+        <div class="body">
+          <div class="grid2">
+            <button class="btn primary" id="btnCreate">Share Link</button>
+            <button class="btn" id="btnMyBoard">Classboard</button>
+            <button class="btn" id="btnHow">How it works</button>
+            <button class="btn ghost" id="btnResetAll">Reset (nur dieses Handy)</button>
+          </div>
+
+          <div class="pillBig">
+            <div class="left">
+              <div class="k">Deine Aura</div>
+              <div class="v" id="auraValue">10.000</div>
+            </div>
+            <div class="badgeGold" id="jbBadge" title="kleiner flex im Rating">JB29 Gold 🏆</div>
+          </div>
+
+          <div class="hint">
+            Pro‑Tipp: Schreib in den Chat <b>„Rate meine Aura 💀“</b>. Dann klicken mehr.
+          </div>
+        </div>
+        <div class="footer">
+          <b>Project:</b> made for <b>Justus’ Birthday</b> 🎂 (kleines Spaß‑Projekt). <br/>
+          <b>Datenschutz:</b> keine Cookies/Tracking. Speicherung lokal im Browser (localStorage). <br/>
+          <b>Impressum:</b> private Demo‑Webseite.
+        </div>
+      </section>
+
+      <!-- CREATE -->
+      <section class="card" id="screenCreate" style="display:none;">
+        <div class="head">
+          <h1 class="h1">Dein Share‑Link</h1>
+          <p class="sub">Einfach <b>Teilen</b>. Deine Freunde landen direkt bei „Wähle 3 Vibes“.</p>
+        </div>
+        <div class="body">
+          <div class="row">
+            <input class="input" id="shareLink" readonly />
+            <button class="btn good small" id="btnShareNow">Teilen</button>
+            <button class="btn small" id="btnCopy">Copy</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="grid2">
+            <button class="btn" id="btnGoReveal">Reveal Screen</button>
+            <button class="btn ghost" id="btnBackHome1">Back</button>
+          </div>
+
+          <div class="hint">Ohne Backend kommt das „Vote“ als Return‑Link zurück. Das ist Absicht (funktioniert überall).</div>
+        </div>
+      </section>
+
+      <!-- VOTE -->
+      <section class="card" id="screenVote" style="display:none;">
+        <div class="head">
+          <h1 class="h1">Wähle 3 Vibes 💀</h1>
+          <p class="sub">Nur 3. Nicht mehr. Nicht weniger. <span class="mini">(Brainrot Edition 🧠)</span></p>
+        </div>
+        <div class="body">
+          <div class="row" style="margin-bottom:8px;">
+            <div class="chip">Ausgewählt: <strong id="selCount">0</strong>/3</div>
+            <button class="btn small" id="btnPoke">Anstupsen 🧊</button>
+          </div>
+          <div class="vibes" id="vibeList"></div>
+
+          <div class="divider"></div>
+
+          <div class="grid2">
+            <button class="btn primary" id="btnSubmit" disabled>Abschicken</button>
+            <button class="btn ghost" id="btnCancelVote">Abbrechen</button>
+          </div>
+
+          <div class="hint">Nach „Abschicken“ bekommst du automatisch einen Link, den du zurückschickst.</div>
+        </div>
+      </section>
+
+      <!-- REVEAL -->
+      <section class="card" id="screenReveal" style="display:none;">
+        <div class="head">
+          <h1 class="h1">Hold to Reveal 👀</h1>
+          <p class="sub">Drücken & halten. Dann kommt die Wahrheit…</p>
+        </div>
+        <div class="body">
+          <div class="holdWrap">
+            <button class="btn holdBtn" id="holdBtn">
+              <span id="holdText">HALTEN 💀</span>
+              <div class="ring">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="4"></circle>
+                  <circle id="ringProg" cx="50" cy="50" r="42" fill="none" stroke="rgba(244,246,255,.85)" stroke-width="4"
+                          stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+                </svg>
+              </div>
+            </button>
+            <div class="hint" id="pokeMsg" style="display:none;"></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="grid2">
+            <button class="btn" id="btnShowResultNow">Show Result (ohne Hold)</button>
+            <button class="btn ghost" id="btnBackHome2">Back</button>
+          </div>
+          <div class="hint mini">Long‑press bug fix: wir nutzen Pointer‑Events + preventDefault. Kein „Markieren/Highlight“.</div>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="card" id="screenResult" style="display:none;">
+        <div class="head">
+          <h1 class="h1">Dein Ergebnis 💀</h1>
+          <p class="sub">Screenshot‑Moment. Poste es.</p>
+        </div>
+        <div class="body">
+          <div class="pillBig">
+            <div class="left">
+              <div class="k">Aura</div>
+              <div class="v" id="auraNow">10.000</div>
+            </div>
+            <div class="chip">Votes: <strong id="voteTotal">0</strong></div>
+          </div>
+
+          <div id="top3" style="margin-top:12px;"></div>
+
+          <canvas id="shareCanvas" width="1080" height="1920"></canvas>
+
+          <div class="divider"></div>
+
+          <div class="grid2">
+            <button class="btn good" id="btnShareCard">Share Card</button>
+            <button class="btn" id="btnDownload">Download</button>
+            <button class="btn primary" id="btnMoreRoast">Mehr Chaos 🔥</button>
+            <button class="btn ghost" id="btnBackHome3">Back</button>
+          </div>
+
+          <div class="hint" id="streakHint"></div>
+        </div>
+      </section>
+
+      <!-- CLASSBOARD -->
+      <section class="card" id="screenBoard" style="display:none;">
+        <div class="head">
+          <h1 class="h1">Classboard 🏆</h1>
+          <p class="sub">Nur auf <b>diesem Gerät</b>. (Weil: kein Server.)</p>
+        </div>
+        <div class="body">
+          <div id="boardList"></div>
+          <div class="divider"></div>
+          <button class="btn ghost" id="btnBackHome4">Back</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modalBack" id="modalBack">
+    <div class="modal">
+      <div class="mhead">
+        <b id="modalTitle">Info</b>
+        <button class="xbtn" id="modalClose">X</button>
+      </div>
+      <div class="mbody" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /************
+     * Aura Check — single-file app (no backend).
+     * Designed for GitHub Pages / mobile Chrome.
+     ************/
+
+    const STORAGE_DB = "aura_check_db_v1";
+    const STORAGE_STREAK = "aura_check_streak_v1";
+    const STORAGE_PREFS = "aura_check_prefs_v1";
+
+    const $ = (id) => document.getElementById(id);
+
+    const screens = {
+      home: $("screenHome"),
+      create: $("screenCreate"),
+      vote: $("screenVote"),
+      reveal: $("screenReveal"),
+      result: $("screenResult"),
+      board: $("screenBoard"),
+    };
+
+    function show(name){
+      for(const k in screens) screens[k].style.display = (k===name) ? "block" : "none";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function openModal(title, html){
+      $("modalTitle").textContent = title;
+      $("modalBody").innerHTML = html;
+      $("modalBack").style.display = "flex";
+    }
+    function closeModal(){ $("modalBack").style.display = "none"; }
+    $("modalClose").addEventListener("click", closeModal);
+    $("modalBack").addEventListener("click", (e)=>{ if(e.target === $("modalBack")) closeModal(); });
+
+    // Small click sound (no copyrighted audio)
+    let audioCtx = null;
+    function blip(freq=520, ms=40){
+      try{
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.value = 0.06;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        setTimeout(()=>{ o.stop(); }, ms);
+      }catch{}
+    }
+
+    function vib(ms=18){
+      try{ navigator.vibrate?.(ms); } catch {}
+    }
+
+    function todayKey(){
+      const d = new Date();
+      return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    }
+
+    function loadJSON(key, fallback){
+      try{
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      }catch{
+        return fallback;
+      }
+    }
+    function saveJSON(key, value){
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function getDB(){
+      return loadJSON(STORAGE_DB, { byTarget: {}, auraByTarget: {}, lastTarget:null });
+    }
+    function setDB(db){ saveJSON(STORAGE_DB, db); }
+
+    function newTargetId(){
+      return Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36).slice(-6);
+    }
+
+    // Vibes with aura deltas
+    const VIBES = [
+      { label:"Aura +5000", meta:"sigma moment", delta:+900 },
+      { label:"GOAT 🐐", meta:"jb29 goat", delta:+600 },
+      { label:"He cooked", meta:"actually insane", delta:+450 },
+      { label:"Ehre", meta:"ehrenmann", delta:+300 },
+      { label:"Slay", meta:"lowkey fire", delta:+250 },              // includes girls too
+      { label:"Main Character", meta:"plot armor", delta:+280 },
+      { label:"Level 13 Aura", meta:"legendary", delta:+420 },
+      { label:"Final Boss Mode", meta:"endgegner", delta:+520 },
+      { label:"Mewing Streak 🤫", meta:"silent grind", delta:+220 },
+      { label:"Gigachad", meta:"chin up", delta:+320 },
+      { label:"Wild", meta:"bruder was", delta:+60 },
+      { label:"Wallahi Wild", meta:"yalla vibes", delta:+80 },
+
+      { label:"Cooked", meta:"rip", delta:-180 },
+      { label:"Aura -1000", meta:"out of zone", delta:-260 },
+      { label:"Loot Goblin", meta:"klaut alles", delta:-220 },
+      { label:"NPC Moment", meta:"side quest", delta:-120 },
+      { label:"Emote Spam", meta:"toxic aber funny", delta:-80 },
+      { label:"Overthinker 🧠", meta:"brain AFK", delta:-110 },
+      { label:"Delulu", meta:"aber confident", delta:-70 },
+      { label:"Ick", meta:"kleiner ick", delta:-90 },
+      { label:"Skibidi", meta:"(ironisch) brainrot", delta:+10 },
+      { label:"Rizz", meta:"somehow works", delta:+150 },
+      { label:"Softie undercover", meta:"wholesome", delta:+140 },
+      { label:"Glow up incoming", meta:"trust", delta:+180 },
+      { label:"Siüü Energy", meta:"football vibe", delta:+160 }
+    ];
+
+    const ROASTS = [
+      "Bruder… das ist Aura‑Mathematik mit Taschenrechner 💀",
+      "Chat sagt: „Das ist nicht mal cooked. Das ist gegrillt.“ 🔥",
+      "Dein Vibe ist ein Side‑Quest, aber trotzdem main character.",
+      "Ehre genommen. Aber auch bisschen NPC‑DLC unlocked.",
+      "Sigma? Vielleicht. Gigachad? Wir reden nächste Woche.",
+      "Final Boss Mode – aber nur im Tutorial.",
+      "Loot Goblin detected. Gib die Chips zurück. 😭",
+      "Aura check bestanden. Aber nur knapp. 💀",
+    ];
+
+    // Link payload helpers (base64url)
+    function b64uEncode(obj){
+      const json = JSON.stringify(obj);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return b64.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+    function b64uDecode(str){
+      const pad = str.length % 4 ? "=".repeat(4 - (str.length % 4)) : "";
+      const b64 = (str + pad).replace(/-/g,"+").replace(/_/g,"/");
+      const json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    }
+    function buildLink(payload){
+      const url = new URL(location.href);
+      url.searchParams.set("p", b64uEncode(payload));
+      url.searchParams.set("t", String(Date.now()).slice(-6));
+      return url.toString();
+    }
+    function parsePayload(){
+      const url = new URL(location.href);
+      const p = url.searchParams.get("p");
+      if(!p) return null;
+      try{ return b64uDecode(p); } catch { return null; }
+    }
+
+    // STREAK
+    function getStreak(){
+      return loadJSON(STORAGE_STREAK, { days: [], streak: 0, last: null });
+    }
+    function bumpStreak(reason){
+      const s = getStreak();
+      const today = todayKey();
+      if(!s.days.includes(today)){
+        s.days.push(today);
+        s.days = s.days.slice(-14);
+      }
+      // compute consecutive streak up to today
+      const set = new Set(s.days);
+      let streak = 0;
+      let d = new Date();
+      for(let i=0;i<30;i++){
+        const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+        if(set.has(k)){ streak++; d.setDate(d.getDate()-1); } else break;
+      }
+      s.streak = streak;
+      s.last = { at: Date.now(), reason };
+      saveJSON(STORAGE_STREAK, s);
+      applyTheme();
+      renderStreak();
+    }
+    function applyTheme(){
+      const s = getStreak();
+      document.body.classList.toggle("gold", s.streak >= 5);
+    }
+    function renderStreak(){
+      const s = getStreak();
+      $("streak").textContent = String(s.streak || 0);
+    }
+
+    // AURA + results per target
+    function ensureTarget(db, targetId){
+      if(!db.byTarget[targetId]){
+        db.byTarget[targetId] = { counts:{}, total:0, last: Date.now() };
+      }
+      if(typeof db.auraByTarget[targetId] !== "number"){
+        db.auraByTarget[targetId] = 10000;
+      }
+    }
+
+    function applyVote(db, targetId, picks){
+      ensureTarget(db, targetId);
+      for(const label of picks){
+        db.byTarget[targetId].counts[label] = (db.byTarget[targetId].counts[label] || 0) + 1;
+      }
+      db.byTarget[targetId].total += 1;
+      db.byTarget[targetId].last = Date.now();
+
+      // aura delta: sum deltas of chosen labels (cap)
+      const map = new Map(VIBES.map(v => [v.label, v.delta]));
+      const delta = picks.reduce((acc, l)=> acc + (map.get(l) ?? 0), 0);
+      const mult = Math.min(1.75, 1 + (getStreak().streak || 0) * 0.08);
+      const applied = Math.round(delta * mult);
+      db.auraByTarget[targetId] = Math.max(0, db.auraByTarget[targetId] + applied);
+      return { delta: applied, mult };
+    }
+
+    function topN(counts, n=3){
+      return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,n);
+    }
+
+    function formatInt(n){
+      return new Intl.NumberFormat("de-DE").format(n);
+    }
+
+    function updateHomeAuraFromLast(){
+      const db = getDB();
+      const tid = db.lastTarget;
+      let aura = 10000;
+      if(tid && typeof db.auraByTarget?.[tid] === "number") aura = db.auraByTarget[tid];
+      $("auraValue").textContent = formatInt(aura);
+    }
+
+    // BUILD VIBE LIST
+    let selected = [];
+    function buildVibeList(){
+      const list = $("vibeList");
+      list.innerHTML = "";
+      const shuffled = VIBES.slice().sort(()=>Math.random()-0.5);
+
+      shuffled.forEach(v => {
+        const d = document.createElement("div");
+        d.className = "vibe";
+        d.innerHTML = `<div class="t">${v.label}</div><div class="m">${v.meta}</div>`;
+        d.addEventListener("pointerdown", (e)=>{ e.preventDefault(); }, {passive:false});
+        d.addEventListener("click", ()=>{
+          blip(640, 35);
+          vib(10);
+          const idx = selected.indexOf(v.label);
+          if(idx >= 0){
+            selected.splice(idx,1);
+            d.classList.remove("sel");
+          } else {
+            if(selected.length >= 3){ toast("Nur 3 💀"); vib(20); return; }
+            selected.push(v.label);
+            d.classList.add("sel");
+          }
+          $("selCount").textContent = String(selected.length);
+          $("btnSubmit").disabled = selected.length !== 3;
+        });
+        list.appendChild(d);
+      });
+    }
+
+    // FLOW STATE
+    let currentTarget = null;
+
+    function initCreate(){
+      const db = getDB();
+      currentTarget = newTargetId();
+      db.lastTarget = currentTarget;
+      ensureTarget(db, currentTarget);
+      setDB(db);
+
+      const link = buildLink({ type:"vote", targetId: currentTarget });
+      $("shareLink").value = link;
+
+      bumpStreak("shared link");
+      updateHomeAuraFromLast();
+
+      show("create");
+      toast("Link erstellt ✅");
+      blip(740, 40);
+      vib(14);
+    }
+
+    async function shareText(text, url){
+      if(navigator.share){
+        try{
+          await navigator.share({ title:"Aura Check ✨", text, url });
+          toast("geteilt ✅");
+          return true;
+        }catch{}
+      }
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Kopiert. Ab in den Chat.");
+        return true;
+      }catch{
+        toast("Konnte nicht kopieren.");
+        return false;
+      }
+    }
+
+    async function doShareLink(){
+      const link = $("shareLink").value;
+      const text = `Aura Check ✨\nRate meine Aura (wähl 3 Vibes):\n${link}`;
+      await shareText(text, link);
+    }
+
+    function gotoReveal(){
+      if(!currentTarget){
+        const db = getDB();
+        if(db.lastTarget) currentTarget = db.lastTarget;
+      }
+      if(!currentTarget){ toast("Erst Link erstellen."); return; }
+      const revealLink = buildLink({ type:"reveal", targetId: currentTarget });
+      history.replaceState(null, "", revealLink);
+      show("reveal");
+    }
+
+    function initVote(targetId){
+      currentTarget = targetId;
+      selected = [];
+      $("selCount").textContent = "0";
+      $("btnSubmit").disabled = true;
+      buildVibeList();
+      show("vote");
+    }
+
+    let pokeArmed = false;
+    function poke(){
+      pokeArmed = true;
+      toast("Poke armed 🧊");
+      blip(880, 35);
+      vib(18);
+    }
+
+    async function submitVote(){
+      if(selected.length !== 3){ toast("Wähl genau 3 💀"); return; }
+      const payload = { type:"reveal", targetId: currentTarget, picks: selected, poke: pokeArmed ? 1 : 0 };
+      const returnLink = buildLink(payload);
+
+      const msg = `Ich hab deine Aura gecheckt 💀\n${returnLink}`;
+      await shareText(msg, returnLink);
+
+      // show reveal screen locally (voter side)
+      history.replaceState(null, "", returnLink);
+      show("reveal");
+      $("pokeMsg").style.display = "none";
+      $("pokeMsg").textContent = "";
+    }
+
+    // HOLD TO REVEAL
+    let holdT = null;
+    let holdP = 0;
+    const HOLD_STEPS = 22;      // ~1.2s
+    const HOLD_MS = 55;
+
+    function setRing(progress01){
+      const c = $("ringProg");
+      const C = 264; // circumference-ish
+      const off = Math.max(0, C - (C*progress01));
+      c.style.strokeDashoffset = String(off);
+    }
+
+    function startHold(e){
+      e.preventDefault();
+      if(holdT) return;
+      blip(520, 30);
+      vib(12);
+      holdP = 0;
+      $("holdText").textContent = "HALTEN…";
+      setRing(0);
+      holdT = setInterval(()=>{
+        holdP += 1;
+        setRing(holdP / HOLD_STEPS);
+        if(holdP >= HOLD_STEPS){
+          stopHold(false);
+          revealNow();
+        }
+      }, HOLD_MS);
+    }
+    function stopHold(reset=true){
+      if(holdT){ clearInterval(holdT); holdT = null; }
+      if(reset){
+        $("holdText").textContent = "HALTEN 💀";
+        setRing(0);
+      }
+    }
+
+    function revealNow(){
+      // If current URL contains reveal payload, apply vote
+      const payload = parsePayload();
+      let justApplied = null;
+      if(payload?.type === "reveal" && payload.targetId){
+        currentTarget = payload.targetId;
+        const db = getDB();
+        ensureTarget(db, currentTarget);
+
+        if(Array.isArray(payload.picks) && payload.picks.length){
+          justApplied = applyVote(db, currentTarget, payload.picks);
+          bumpStreak("got votes");
+          setDB(db);
+        }
+
+        // poke effect
+        if(payload.poke){
+          $("pokeMsg").style.display = "block";
+          $("pokeMsg").textContent = "Jemand hat dich gerade aus der Zone gepoked! 💀🧊";
+          vib(60);
+        } else {
+          $("pokeMsg").style.display = "none";
+        }
+      }
+
+      renderResult(justApplied);
+      show("result");
+      toast("Wahrheit unlocked 💀");
+      blip(980, 55);
+      vib(18);
+    }
+
+    function roastLine(){
+      return ROASTS[Math.floor(Math.random()*ROASTS.length)];
+    }
+
+    function renderResult(justApplied){
+      const db = getDB();
+      ensureTarget(db, currentTarget);
+      const total = db.byTarget[currentTarget].total;
+      const counts = db.byTarget[currentTarget].counts;
+      const aura = db.auraByTarget[currentTarget];
+
+      $("auraNow").textContent = formatInt(aura);
+      $("voteTotal").textContent = String(total);
+
+      const winners = topN(counts, 3);
+      const rows = winners.length ? winners : [["Noch keine Votes", 0],["Schick den Link in den Chat", 0],["Dann hold reveal", 0]];
+
+      const list = rows.map(([label, c], i)=>{
+        const medal = i===0?"🥇":i===1?"🥈":"🥉";
+        const pct = total ? Math.round((c/total)*100) : 0;
+        return `
+          <div class="pillBig" style="margin-top:10px;">
+            <div class="left">
+              <div class="k">${medal} Top ${i+1}</div>
+              <div class="v" style="font-size:18px">${label}</div>
+              <div class="mini">${c} vote${c===1?"":"s"}</div>
+            </div>
+            <div class="chip"><strong>${pct}%</strong></div>
+          </div>`;
+      }).join("");
+
+      const deltaTxt = justApplied ? ` • ΔAura: ${justApplied.delta >=0?"+":""}${justApplied.delta} (x${justApplied.mult.toFixed(2)})` : "";
+      const s = getStreak();
+      $("streakHint").textContent = `Streak: ${s.streak} 🔥 — ab 5 wird Gold/Feuer Theme aktiv.${deltaTxt}`;
+
+      $("top3").innerHTML = `
+        <div class="pillBig">
+          <div class="left">
+            <div class="k">Roast Generator</div>
+            <div class="v" style="font-size:18px">${roastLine()}</div>
+          </div>
+          <div class="chip">Brainrot ✅</div>
+        </div>
+        ${list}
+      `;
+
+      drawShareCard({ aura, total, rows: rows.slice(0,3), roast: roastLine(), streak: s.streak });
+      updateHomeAuraFromLast();
+      renderStreak();
+    }
+
+    function drawRoundedRect(ctx, x,y,w,h,r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    function wrap(ctx, text, x, y, maxWidth, lineHeight){
+      const words = String(text).split(/\s+/);
+      let line = "";
+      const lines = [];
+      for(const w of words){
+        const t = line ? line + " " + w : w;
+        if(ctx.measureText(t).width > maxWidth){
+          if(line) lines.push(line);
+          line = w;
+        }else{
+          line = t;
+        }
+      }
+      if(line) lines.push(line);
+      for(let i=0;i<lines.length;i++){
+        ctx.fillText(lines[i], x, y + i*lineHeight);
+      }
+      return lines.length;
+    }
+
+    function drawShareCard({ aura, total, rows, roast, streak }){
+      const c = $("shareCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+
+      const gold = streak >= 5;
+      const g = ctx.createLinearGradient(0,0,c.width,c.height);
+      g.addColorStop(0, "#0b0c10");
+      g.addColorStop(0.35, gold ? "#1a1406" : "#0a1530");
+      g.addColorStop(0.75, "#121321");
+      g.addColorStop(1, "#0b0c10");
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,c.width,c.height);
+
+      function blob(x,y,rad,color){
+        const rg = ctx.createRadialGradient(x,y,0,x,y,rad);
+        rg.addColorStop(0, color);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(x,y,rad,0,Math.PI*2);
+        ctx.fill();
+      }
+      blob(270, 360, 430, gold ? "rgba(251,191,36,.30)" : "rgba(59,130,246,.25)");
+      blob(860, 520, 480, "rgba(236,72,153,.20)");
+      blob(560, 1500, 560, "rgba(34,197,94,.16)");
+
+      // Header capsule
+      ctx.save();
+      drawRoundedRect(ctx, 90, 110, 900, 110, 55);
+      ctx.fillStyle = "rgba(255,255,255,.08)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.14)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = "900 54px ui-sans-serif, system-ui";
+      ctx.fillStyle = "#f4f6ff";
+      ctx.fillText("AURA CHECK", 150, 185);
+      ctx.font = "800 44px ui-sans-serif, system-ui";
+      ctx.fillText(gold ? "🔥" : "✨", 860, 185);
+      ctx.restore();
+
+      ctx.font = "900 92px ui-sans-serif, system-ui";
+      ctx.fillStyle = "#f4f6ff";
+      wrap(ctx, `Aura: ${formatInt(aura)}`, 90, 340, 900, 98);
+
+      ctx.font = "800 44px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(244,246,255,.82)";
+      ctx.fillText(`Votes: ${total} • Streak: ${streak} 🔥`, 90, 520);
+
+      // Roast box
+      ctx.save();
+      drawRoundedRect(ctx, 90, 580, 900, 210, 34);
+      ctx.fillStyle = "rgba(255,255,255,.07)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "900 40px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(244,246,255,.90)";
+      ctx.fillText("ROAST:", 130, 650);
+      ctx.font = "800 44px ui-sans-serif, system-ui";
+      ctx.fillStyle = gold ? "#fbbf24" : "#ec4899";
+      wrap(ctx, roast, 130, 710, 820, 52);
+
+      // Top vibes
+      const boxY = 840;
+      ctx.save();
+      drawRoundedRect(ctx, 90, boxY, 900, 720, 34);
+      ctx.fillStyle = "rgba(255,255,255,.07)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "900 42px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(244,246,255,.92)";
+      ctx.fillText("DEINE FREUNDE SAGEN:", 140, boxY + 90);
+
+      const medals = ["🥇","🥈","🥉"];
+      let y = boxY + 160;
+
+      for(let i=0;i<3;i++){
+        const label = rows[i]?.[0] ?? "—";
+        const count = rows[i]?.[1] ?? 0;
+        const p = total ? Math.round((count/total)*100) : 0;
+
+        ctx.save();
+        drawRoundedRect(ctx, 130, y, 820, 150, 28);
+        ctx.fillStyle = "rgba(0,0,0,.18)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.10)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = "900 56px ui-sans-serif, system-ui";
+        ctx.fillStyle = "#f4f6ff";
+        ctx.fillText(medals[i], 160, y + 98);
+
+        ctx.font = "900 52px ui-sans-serif, system-ui";
+        ctx.fillStyle = "#f4f6ff";
+        const truncated = label.length > 24 ? label.slice(0,24) + "…" : label;
+        ctx.fillText(truncated, 240, y + 98);
+
+        ctx.font = "900 62px ui-sans-serif, system-ui";
+        ctx.fillStyle = gold ? "#fbbf24" : "#3b82f6";
+        ctx.fillText(`${p}%`, 835, y + 102);
+
+        y += 185;
+      }
+
+      ctx.font = "800 38px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(244,246,255,.75)";
+      ctx.fillText("Screenshot → poste im Chat → Chaos", 90, 1680);
+
+      ctx.font = "900 46px ui-sans-serif, system-ui";
+      ctx.fillStyle = "#f4f6ff";
+      ctx.fillText("made for Justus’ Birthday 🎂", 90, 1750);
+
+      ctx.font = "700 30px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(244,246,255,.45)";
+      ctx.fillText("no server • link only • localStorage", 90, 1805);
+
+      // tiny JB29 gold tag
+      ctx.save();
+      drawRoundedRect(ctx, 750, 1715, 240, 70, 36);
+      ctx.fillStyle = "rgba(251,191,36,.10)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(251,191,36,.24)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = "900 34px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(244,246,255,.95)";
+      ctx.fillText("JB29 Gold 🏆", 778, 1760);
+      ctx.restore();
+    }
+
+    async function canvasToBlob(canvas){
+      return new Promise((resolve)=> canvas.toBlob(resolve, "image/png"));
+    }
+
+    // CLASSBOARD
+    function renderBoard(){
+      const db = getDB();
+      const entries = Object.keys(db.byTarget || {}).map(tid => {
+        const total = db.byTarget[tid].total || 0;
+        const aura = typeof db.auraByTarget?.[tid] === "number" ? db.auraByTarget[tid] : 10000;
+        const last = db.byTarget[tid].last || 0;
+        return { tid, total, aura, last };
+      }).sort((a,b)=> (b.total - a.total) || (b.aura - a.aura) || (b.last - a.last))
+        .slice(0, 12);
+
+      if(!entries.length){
+        $("boardList").innerHTML = `<div class="pillBig"><div class="left"><div class="k">Noch nix</div><div class="v" style="font-size:18px">Erst Link erstellen → Votes sammeln.</div></div></div>`;
+        return;
+      }
+
+      const html = entries.map((e, i)=>{
+        return `
+          <div class="pillBig" style="margin-top:10px;">
+            <div class="left">
+              <div class="k">#${i+1} • Target</div>
+              <div class="v" style="font-size:18px">Aura ${formatInt(e.aura)}</div>
+              <div class="mini">Votes: ${e.total} • id: ${e.tid}</div>
+            </div>
+            <button class="btn small" data-open="${e.tid}">Open</button>
+          </div>
+        `;
+      }).join("");
+
+      $("boardList").innerHTML = html;
+      $("boardList").querySelectorAll("button[data-open]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const tid = btn.getAttribute("data-open");
+          currentTarget = tid;
+          const revealLink = buildLink({ type:"reveal", targetId: currentTarget });
+          history.replaceState(null, "", revealLink);
+          show("reveal");
+        });
+      });
+    }
+
+    function resetAll(){
+      if(!confirm("Wirklich ALLES lokal löschen? (Nur dieses Gerät)")) return;
+      localStorage.removeItem(STORAGE_DB);
+      localStorage.removeItem(STORAGE_STREAK);
+      localStorage.removeItem(STORAGE_PREFS);
+      history.replaceState(null, "", location.pathname);
+      toast("Reset ✅");
+      applyTheme();
+      renderStreak();
+      updateHomeAuraFromLast();
+      show("home");
+    }
+
+    // Buttons
+    $("btnCreate").addEventListener("click", ()=>{ blip(660,35); vib(10); initCreate(); });
+    $("btnBackHome1").addEventListener("click", ()=>show("home"));
+    $("btnBackHome2").addEventListener("click", ()=>show("home"));
+    $("btnBackHome3").addEventListener("click", ()=>show("home"));
+    $("btnBackHome4").addEventListener("click", ()=>show("home"));
+
+    $("btnShareNow").addEventListener("click", ()=>{ blip(720,35); vib(10); doShareLink(); });
+    $("btnCopy").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText($("shareLink").value);
+        toast("Copied ✅");
+        blip(820,35); vib(10);
+      }catch{
+        toast("Copy geht nicht.");
+      }
+    });
+    $("btnGoReveal").addEventListener("click", ()=>{ blip(640,35); vib(10); gotoReveal(); });
+
+    $("btnPoke").addEventListener("click", poke);
+    $("btnSubmit").addEventListener("click", submitVote);
+    $("btnCancelVote").addEventListener("click", ()=>{ history.replaceState(null, "", location.pathname); show("home"); });
+
+    $("btnShowResultNow").addEventListener("click", ()=>{ blip(740,35); vib(10); revealNow(); });
+
+    $("btnMoreRoast").addEventListener("click", ()=>{ blip(980,40); vib(12); renderResult(null); toast("Mehr Chaos 🔥"); });
+
+    $("btnDownload").addEventListener("click", async ()=>{
+      const blob = await canvasToBlob($("shareCanvas"));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "aura-check.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("Download ✅");
+      blip(720,40); vib(10);
+    });
+
+    $("btnShareCard").addEventListener("click", async ()=>{
+      const blob = await canvasToBlob($("shareCanvas"));
+      const file = new File([blob], "aura-check.png", { type: "image/png" });
+      if(navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
+        try{
+          await navigator.share({ title:"Aura Check ✨", text:"Rate meine Aura 💀", files:[file] });
+          toast("Shared ✅"); blip(760,40); vib(10);
+          return;
+        }catch{}
+      }
+      // fallback download
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "aura-check.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("Download als Fallback ✅");
+      blip(700,40); vib(10);
+    });
+
+    $("btnMyBoard").addEventListener("click", ()=>{ blip(620,35); vib(10); renderBoard(); show("board"); });
+    $("btnHow").addEventListener("click", ()=>{
+      blip(600,35); vib(10);
+      openModal("How it works", `
+        <b>Flow (super simpel):</b><br><br>
+        1) Du klickst <b>Share Link</b> und sendest ihn in den Klassenchat.<br>
+        2) Freunde öffnen den Link → wählen <b>3 Vibes</b> → klicken <b>Abschicken</b>.<br>
+        3) Sie schicken dir automatisch einen <b>Return‑Link</b> zurück.<br>
+        4) Du öffnest den Return‑Link → <b>Hold to Reveal</b> → Ergebnis + Aura + Share‑Poster.<br><br>
+        <b>Warum so?</b> Ohne Server kann niemand Votes „einsammeln“. Der Trick ist: der Vote kommt im Link zurück.<br><br>
+        <b>Poke 🧊</b> = kleiner Extra‑Ping: Wenn du den Return‑Link öffnest, vibriert’s kurz.
+      `);
+    });
+
+    $("btnResetAll").addEventListener("click", resetAll);
+
+    // Hold events (long-press fix)
+    const hb = $("holdBtn");
+    hb.addEventListener("contextmenu", (e)=>e.preventDefault());
+    hb.addEventListener("pointerdown", startHold, {passive:false});
+    hb.addEventListener("pointerup", ()=>stopHold(true));
+    hb.addEventListener("pointerleave", ()=>stopHold(true));
+    hb.addEventListener("pointercancel", ()=>stopHold(true));
+
+    // Init routing by URL payload
+    function init(){
+      applyTheme();
+      renderStreak();
+      updateHomeAuraFromLast();
+
+      const payload = parsePayload();
+      if(payload?.type === "vote" && payload.targetId){
+        initVote(payload.targetId);
+        return;
+      }
+      if(payload?.type === "reveal" && payload.targetId){
+        currentTarget = payload.targetId;
+        show("reveal");
+        // If poke flag exists show message on reveal screen right away
+        if(payload.poke){
+          $("pokeMsg").style.display = "block";
+          $("pokeMsg").textContent = "Jemand hat dich gerade aus der Zone gepoked! 💀🧊 (Hold to reveal)";
+        } else {
+          $("pokeMsg").style.display = "none";
+        }
+        return;
+      }
+      show("home");
+    }
+
+    init();
+  </script>
+</body>
+</html>
